@@ -5,6 +5,9 @@ logging:
     fr.codecake.airbnbcloneback: DEBUG
 
 spring:
+  docker:
+    compose:
+      enabled: false
   profiles:
     active: dev
   application:
@@ -41,10 +44,10 @@ server:
 
 okta:
   oauth2:
-    issuer: https://airbnb-clone.us.auth0.com/
-    client-id: ${AUTH0_CLIENT_ID}
-    client-secret: ${AUTH0_CLIENT_SECRET}
+    issuer: https://dev-6wblm8g7yhf16p08.us.auth0.com/
+    client-id: "6bHe8JT44XnARbUzOxsKHafeXWnfNf4k"
+    client-secret: "e-U3ZyTSzJgjdv0CKCoWyAo5vSCtgSUl3XTqP7siMcDXflvEqwTnDooHvLpGi3yO"
 
 application:
   auth0:
-    role-landlord-id: rol_v1CpFU8josLg8YjC
+    role-landlord-id: rol_zXDHYhKpRwysaWoK

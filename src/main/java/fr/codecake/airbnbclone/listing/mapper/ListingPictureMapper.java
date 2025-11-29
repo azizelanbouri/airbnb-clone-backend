@@ -5,6 +5,8 @@ import fr.codecake.airbnbclone.listing.domain.ListingPicture;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Set;
@@ -12,6 +14,7 @@ import java.util.Set;
 @Mapper(componentModel = "spring")
 public interface ListingPictureMapper {
 
+    Logger logger = LoggerFactory.getLogger(ListingPictureMapper.class);
 
     Set<ListingPicture> pictureDTOsToListingPictures(List<PictureDTO> pictureDTOs);
 
@@ -29,7 +32,29 @@ public interface ListingPictureMapper {
 
     @Named("extract-cover")
     default PictureDTO extractCover(Set<ListingPicture> pictures) {
-        return pictures.stream().findFirst().map(this::convertToPictureDTO).orElseThrow();
-    }
+        try {
+            if (pictures == null || pictures.isEmpty()) {
+                logger.debug("No pictures found for listing, returning null for cover");
+                return null; // Return null instead of trying to create invalid PictureDTO
+            }
 
+            // Find the cover picture or use the first one
+            return pictures.stream()
+                    .filter(picture -> picture != null && picture.isCover())
+                    .findFirst()
+                    .map(this::convertToPictureDTO)
+                    .orElseGet(() -> {
+                        // If no cover is set, use the first picture
+                        return pictures.stream()
+                                .filter(picture -> picture != null)
+                                .findFirst()
+                                .map(this::convertToPictureDTO)
+                                .orElse(null); // Return null if no pictures available
+                    });
+
+        } catch (Exception e) {
+            logger.warn("Error extracting cover picture: {}", e.getMessage());
+            return null; // Return null on error
+        }
+    }
 }

@@ -5,11 +5,15 @@ import fr.codecake.airbnbclone.listing.application.dto.vo.PriceVO;
 import fr.codecake.airbnbclone.listing.domain.Listing;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
 @Mapper(componentModel = "spring", uses = {ListingPictureMapper.class})
 public interface ListingMapper {
+
+    Logger logger = LoggerFactory.getLogger(ListingMapper.class);
 
     @Mapping(target = "landlordPublicId", ignore = true)
     @Mapping(target = "publicId", ignore = true)
@@ -29,8 +33,12 @@ public interface ListingMapper {
 
     CreatedListingDTO listingToCreatedListingDTO(Listing listing);
 
-    @Mapping(target = "cover", source = "pictures")
-    List<DisplayCardListingDTO> listingToDisplayCardListingDTOs(List<Listing> listings);
+    default List<DisplayCardListingDTO> listingToDisplayCardListingDTOs(List<Listing> listings) {
+        logger.debug("Mapping {} listings to DisplayCardListingDTOs", listings.size());
+        return listings.stream()
+                .map(this::listingToDisplayCardListingDTO)
+                .toList();
+    }
 
     @Mapping(target = "cover", source = "pictures", qualifiedByName = "extract-cover")
     DisplayCardListingDTO listingToDisplayCardListingDTO(Listing listing);

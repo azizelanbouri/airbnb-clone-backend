@@ -23,15 +23,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
+@Transactional
 public class TenantService {
 
     private final ListingRepository listingRepository;
-
     private final ListingMapper listingMapper;
-
     private final UserService userService;
     private final BookingService bookingService;
-
 
     public TenantService(ListingRepository listingRepository, ListingMapper listingMapper, UserService userService, BookingService bookingService) {
         this.listingRepository = listingRepository;
@@ -40,15 +38,34 @@ public class TenantService {
         this.bookingService = bookingService;
     }
 
+    @Transactional(readOnly = true)
     public Page<DisplayCardListingDTO> getAllByCategory(Pageable pageable, BookingCategory category) {
-        Page<Listing> allOrBookingCategory;
-        if (category == BookingCategory.ALL) {
-            allOrBookingCategory = listingRepository.findAllWithCoverOnly(pageable);
-        } else {
-            allOrBookingCategory = listingRepository.findAllByBookingCategoryWithCoverOnly(pageable, category);
-        }
+        System.out.println("🔍 TenantService called with category: " + category);
 
-        return allOrBookingCategory.map(listingMapper::listingToDisplayCardListingDTO);
+        Page<Listing> allOrBookingCategory;
+
+        try {
+            if (category == BookingCategory.ALL) {
+                System.out.println("📊 Calling findAll()");
+                allOrBookingCategory = listingRepository.findAll(pageable);
+                System.out.println("✅ findAll() returned: " + allOrBookingCategory.getNumberOfElements() + " listings");
+            } else {
+                System.out.println("📊 Calling findAllByBookingCategory with: " + category);
+                allOrBookingCategory = listingRepository.findAllByBookingCategory(pageable, category);
+                System.out.println("✅ findAllByBookingCategory returned: " + allOrBookingCategory.getNumberOfElements() + " listings");
+            }
+
+            System.out.println("🔄 Starting to map listings to DTOs");
+            Page<DisplayCardListingDTO> result = allOrBookingCategory.map(listingMapper::listingToDisplayCardListingDTO);
+            System.out.println("🎉 Successfully mapped to DTOs");
+
+            return result;
+
+        } catch (Exception e) {
+            System.err.println("💥 ERROR in TenantService: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
     }
 
     @Transactional(readOnly = true)
@@ -68,7 +85,6 @@ public class TenantService {
 
         return State.<DisplayListingDTO, String>builder().forSuccess(displayListingDTO);
     }
-
 
     @Transactional(readOnly = true)
     public Page<DisplayCardListingDTO> search(Pageable pageable, SearchDTO newSearch) {

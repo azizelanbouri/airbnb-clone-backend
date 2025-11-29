@@ -1,3 +1,14 @@
 spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/airbnb_clone
+    username: postgres
+    password: root
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        default_schema: airbnb_clone
   liquibase:
     contexts: dev
+    default-schema: airbnb_clone

@@ -6,15 +6,16 @@ import fr.codecake.airbnbclone.listing.domain.ListingPicture;
 import fr.codecake.airbnbclone.listing.mapper.ListingPictureMapper;
 import fr.codecake.airbnbclone.listing.repository.ListingPictureRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Set;
 
 @Service
+@Transactional
 public class PictureService {
 
     private final ListingPictureRepository listingPictureRepository;
-
     private final ListingPictureMapper listingPictureMapper;
 
     public PictureService(ListingPictureRepository listingPictureRepository, ListingPictureMapper listingPictureMapper) {
@@ -22,6 +23,7 @@ public class PictureService {
         this.listingPictureMapper = listingPictureMapper;
     }
 
+    @Transactional
     public List<PictureDTO> saveAll(List<PictureDTO> pictures, Listing listing) {
         Set<ListingPicture> listingPictures = listingPictureMapper.pictureDTOsToListingPictures(pictures);
 
